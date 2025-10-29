@@ -1,0 +1,21 @@
+# Node.js
+node_modules/
+dist/
+build/
+coverage/
+npm-debug.log
+yarn-error.log
+
+# Environment files
+.env
+*/.env
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# IDE / Editor settings
+.vscode/
+.idea/
