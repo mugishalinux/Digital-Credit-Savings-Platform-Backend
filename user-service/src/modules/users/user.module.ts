@@ -6,6 +6,7 @@ import { AuthModule } from "../auth/auth.module";
 import { HelperModule } from "../helpers/helper.module";
 import { ResponseService } from "../response/response.service";
 import { EventHelper } from "../helpers/events.helper";
+import { JwtService } from "@nestjs/jwt";
 
 @Module({
   imports: [
@@ -16,7 +17,7 @@ import { EventHelper } from "../helpers/events.helper";
     }),
   ],
   controllers: [UserController],
-  providers: [UserService, ResponseService, EventHelper],
+  providers: [UserService, ResponseService, EventHelper,JwtService],
   exports: [UserService],
 })
 export class UserModule implements OnModuleInit {

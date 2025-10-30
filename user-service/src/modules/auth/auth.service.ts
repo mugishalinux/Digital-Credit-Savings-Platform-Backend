@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common";
 import * as bcrypt from "bcrypt";
 import { JwtService } from "@nestjs/jwt";
 import * as dotenv from "dotenv";
@@ -16,7 +16,7 @@ export class AuthService {
   constructor(
     private readonly userService: UserService,
     private jwtService: JwtService,
-  ) {}
+  ) { }
 
   async validateOtp(otp: string) {
     return await User.findOne({ where: { id: Not("0") } });
@@ -35,6 +35,7 @@ export class AuthService {
       username: user.username,
       names: user.names,
       sub: user.id,
+      role: user.role
     };
     return {
       userId: user.id,
@@ -53,6 +54,42 @@ export class AuthService {
       } catch (err) {
         console.log(err);
       }
+    }
+  }
+  async validateToken(token: string, requiredRoles?: string[]) {
+    try {
+      const decoded = this.jwtService.verify(token, {
+        secret: process.env.JWT_SECRET,
+      });
+
+      const blacklistEntry = await Blacklist.findOne({ where: { token } });
+      if (blacklistEntry) {
+        throw new UnauthorizedException('Token is blacklisted');
+      }
+
+      const roles = requiredRoles || [];
+      if (roles.length) {
+        if (!decoded.role) {
+          throw new ForbiddenException('Token does not contain role information');
+        }
+        if (!roles.includes(decoded.role)) {
+          throw new ForbiddenException('Forbidden: insufficient permissions');
+        }
+      }
+
+      return {
+        ok: true,
+        user: decoded,
+      };
+    } catch (err) {
+      if (err instanceof UnauthorizedException || err instanceof ForbiddenException) {
+        throw err;
+      }
+      if (err.name === 'TokenExpiredError') {
+        throw new UnauthorizedException('Token has expired. Please login again.');
+      }
+
+      throw new UnauthorizedException('Invalid token');
     }
   }
 }

@@ -18,7 +18,7 @@ export class RolesGuard implements CanActivate {
       const user = await this.userService.findUserByUsername(
         request.user.username,
       );
-      // return roles.includes(user.role);
+      return roles.includes(user!.role);
     }
     return false;
   }
