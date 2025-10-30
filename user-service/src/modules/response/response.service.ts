@@ -17,10 +17,11 @@ export class ResponseService {
     response.id = id;
     return response;
   }
-  customRespose(message: string, HttpStatus) {
+  customRespose(message: string, HttpStatus, data?: any) {
     return {
       HttpStatus: HttpStatus,
       message: message,
+      data: data
     };
   }
   deleteResponse(id: string): ResponseDto {

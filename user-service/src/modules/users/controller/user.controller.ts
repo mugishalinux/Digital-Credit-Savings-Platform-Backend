@@ -10,6 +10,7 @@ import {
   Param,
   Post,
   Put,
+  Req,
   Request,
   UnauthorizedException,
   UseGuards,
@@ -18,7 +19,7 @@ import {
 import { RegisterDto } from "../dto/register.dto";
 import { AuthGuard } from "@nestjs/passport";
 import { User } from "../entity/user.entity";
-import { ApiBearerAuth, ApiTags } from "@nestjs/swagger";
+import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { LoginOtpDto } from "../dto/login-otp.dto";
 import { PasswordResetOtpDto } from "../dto/password-reset-otp.dto";
 import { Roles } from "../model/role.model";
@@ -30,8 +31,11 @@ import { EventHelper } from "src/modules/helpers/events.helper";
 import { CustomAuthGuard } from "src/modules/auth/custom.guard";
 import { RolesGuard } from "src/modules/auth/roles.guard";
 import { HasRoles } from "src/modules/auth/has-roles.decorator";
+import { JwtService } from "@nestjs/jwt";
+import { Blacklist } from "../blacklist.entity";
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const otpGenerator = require("otp-generator");
+import { RoleEnum } from "../enums/role.enum";
 
 @ApiTags("user module end-points")
 @Controller({ version: "1", path: "/users" })
@@ -41,7 +45,8 @@ export class UserController {
     private readonly authService: AuthService,
     private readonly redisHelper: RedisHelper,
     private readonly eventHelper: EventHelper,
-  ) {}
+    private readonly jwtService: JwtService
+  ) { }
 
   @Post("/register")
   @UseInterceptors(ClassSerializerInterceptor)
@@ -73,7 +78,6 @@ export class UserController {
     );
   }
   @ApiBearerAuth()
-  @HasRoles("admin")
   @UseGuards(CustomAuthGuard, RolesGuard)
   @Post("/password-reset-request-otp/")
   async passwordChangeRequestOtp(@Request() req) {
@@ -82,7 +86,7 @@ export class UserController {
     return this.userService.forgetPasswordRequestOtp(user.username);
   }
   @ApiBearerAuth()
-  @HasRoles("admin")
+
   @UseGuards(CustomAuthGuard, RolesGuard)
   @Post("/verify-password-reset-otp")
   async passwordResetOtpConfirm(
@@ -91,16 +95,30 @@ export class UserController {
   ) {
     return this.userService.resettingPassword(req, passwordResetConfirmOptDto);
   }
+  @ApiBearerAuth()
+  @UseGuards(CustomAuthGuard, RolesGuard)
+  @HasRoles(RoleEnum.ADMIN, RoleEnum.CUSTOMER)
+  @Get("/user-details/:userId")
+  async getUserInformation(@Param("userId") userId: string) {
+    return this.userService.getUserDetails(userId);
+  }
 
   @ApiBearerAuth()
   @Post("/logout")
   logout(@Request() req) {
     return this.authService.logout(req.headers["authorization"].split(" ")[1]);
   }
-  @ApiBearerAuth()
-  @Get("/getMessage")
-  @UseGuards(CustomAuthGuard)
-  getMessage(@Request() req) {
-    return "Hello it works";
+
+
+  @Post('/validate')
+  async validateToken(@Req() req, @Body() body: { roles?: string[] }) {
+    const authHeader = req.headers['authorization'];
+    if (!authHeader || !authHeader.startsWith('Bearer '))
+      throw new UnauthorizedException('Missing or invalid Authorization header');
+
+    const token = authHeader.slice(7);
+
+    return this.authService.validateToken(token, body.roles);
   }
+
 }

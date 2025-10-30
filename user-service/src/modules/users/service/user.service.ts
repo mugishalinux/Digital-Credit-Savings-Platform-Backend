@@ -214,6 +214,17 @@ export class UserService {
     );
     return { message: "Password was reset successfully" };
   }
+  async getUserDetails(userId: string) {
+    try {
+      const user = await User.findOne({
+        where: { id: userId },
+      });
+      if (!user) throw new BadRequestException("User not found");
+      return this.response.customRespose("Successfully fetched user details", HttpStatus.OK, user);
+    } catch (e) {
+      throw new BadRequestException("Failed to get user details : ", e.message);
+    }
+  }
 
   async findUserByUsername(username: string) {
     return User.findOne({ where: { username } });

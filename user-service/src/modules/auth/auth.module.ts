@@ -8,13 +8,13 @@ import { JwtStrategy } from "./jwt.strategy";
 import { DeleteExpiredTokens } from "../users/worker/job.service";
 
 
-@Module({
+@Module({ 
   imports: [
     forwardRef(() => UserModule),
     PassportModule,
     JwtModule.register({
       secret: process.env.JWT_SECRET,
-      signOptions: { expiresIn: "60s" },
+      signOptions: { expiresIn: "6000s" },
     }),
   ],
   providers: [AuthService, LocaleStrategy, JwtStrategy, DeleteExpiredTokens],
