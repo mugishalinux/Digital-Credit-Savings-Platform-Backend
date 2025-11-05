@@ -14,13 +14,13 @@ export class CustomAuthGuard extends AuthGuard("jwt") {
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    // First check if the token is valid using the built-in JWT strategy
     const isAuthValid = (await super.canActivate(context)) as boolean;
     if (!isAuthValid) {
+        console.log("is false");
       return false;
+    
     }
 
-    // If token is valid, check against the blacklist
     const request = context.switchToHttp().getRequest();
     const token = request.headers.authorization?.split(" ")[1];
     if (await this.isTokenBlacklisted(token)) {

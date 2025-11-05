@@ -7,6 +7,7 @@ import { HelperModule } from "../helpers/helper.module";
 import { ResponseService } from "../response/response.service";
 import { EventHelper } from "../helpers/events.helper";
 import { JwtService } from "@nestjs/jwt";
+import { FilterHelper } from "../helpers/filter.helper";
 
 @Module({
   imports: [
@@ -15,9 +16,10 @@ import { JwtService } from "@nestjs/jwt";
     BullModule.registerQueue({
       name: process.env.QUEUE_NAME,
     }),
+    FilterHelper,
   ],
   controllers: [UserController],
-  providers: [UserService, ResponseService, EventHelper,JwtService],
+  providers: [UserService, ResponseService, EventHelper, JwtService, FilterHelper],
   exports: [UserService],
 })
 export class UserModule implements OnModuleInit {

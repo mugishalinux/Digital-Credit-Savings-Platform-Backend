@@ -15,6 +15,9 @@ import { PasswordChangeConfirmOptDto } from "../dto/password-reset-confirm-opt.d
 import { EventHelper } from "src/modules/helpers/events.helper";
 import { RedisHelper } from "src/modules/helpers/redis-helper";
 import { ResponseService } from "src/modules/response/response.service";
+import { FilterHelper } from "src/modules/helpers/filter.helper";
+import { Not } from "typeorm";
+import { UpdateUserDto } from "../dto/update.user.dto";
 const otpGenerator = require("otp-generator");
 @Injectable()
 export class UserService {
@@ -24,14 +27,25 @@ export class UserService {
     private readonly eventHelper: EventHelper,
     private readonly redisHelper: RedisHelper,
     private readonly response: ResponseService,
+    private readonly filter: FilterHelper,
   ) { }
-  async findAll() {
-    return await User.find({
-      relations: ["detail"],
-      where: { role: Roles.User },
-      order: { created_at: "DESC" },
-    });
+
+  async findAll(pageSize: number, pageNumber: number) {
+    try {
+
+      const users = await this.filter.paginate(
+        User,
+        pageSize || 10,
+        pageNumber || 1,
+        { status: Not(8) },
+      );
+      return users;
+
+    } catch (e) {
+      throw new BadRequestException(e.message);
+    }
   }
+
   async registerUser(registerDto: RegisterDto) {
     const foundUser = await this.findUserByUsername(registerDto.username);
     if (foundUser != null) {
@@ -90,6 +104,42 @@ export class UserService {
     const message = `We have sent you an OTP to your email for verification process`;
     const response = this.response.customRespose(message, HttpStatus.OK);
     return response;
+  }
+  async updateUserDetails(req: any, userId: string, updateUserDto: UpdateUserDto) {
+    try {
+      const loggedInUserId = req.user.id;
+      if (loggedInUserId !== userId) {
+        throw new BadRequestException("You can not update other users information.");
+      }
+      let user = await User.findOne({ where: { id: userId } })
+      if (!user) {
+        throw new BadRequestException("User not found.");
+      }
+      const foundUser = await this.findUserByUsername(updateUserDto.username);
+      if (foundUser != null) {
+        this.logger.warn(`Username already used: ${updateUserDto.username}`);
+        throw new BadRequestException("Username has been already used");
+      }
+      const foundUserPhone = await this.findUserByPhone(updateUserDto.phoneNumber);
+      if (foundUserPhone != null) {
+        this.logger.warn(`Phone number already used: ${updateUserDto.phoneNumber}`);
+        throw new BadRequestException("Phone number has been already used");
+      }
+      const foundUserEmail = await this.findUserByEmail(updateUserDto.email);
+      if (foundUserEmail != null) {
+        this.logger.warn(`Email already used: ${updateUserDto.email}`);
+        throw new BadRequestException("Email has been already used");
+      }
+      user.username = updateUserDto.username;
+      user.names = updateUserDto.names;
+      user.email = updateUserDto.email;
+      user.phoneNumber = updateUserDto.phoneNumber;
+      await User.update(userId, user);
+      return this.response.updateResponse(userId);
+    } catch (e) {
+      throw new BadRequestException(e.message);
+    }
+
   }
 
   async validateOtpMessage(loginOtpDto: LoginOtpDto) {

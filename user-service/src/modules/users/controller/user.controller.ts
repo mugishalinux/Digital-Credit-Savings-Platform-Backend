@@ -36,6 +36,7 @@ import { Blacklist } from "../blacklist.entity";
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const otpGenerator = require("otp-generator");
 import { RoleEnum } from "../enums/role.enum";
+import { UpdateUserDto } from "../dto/update.user.dto";
 
 @ApiTags("user module end-points")
 @Controller({ version: "1", path: "/users" })
@@ -52,6 +53,12 @@ export class UserController {
   @UseInterceptors(ClassSerializerInterceptor)
   async register(@Body() registerDto: RegisterDto) {
     return this.userService.registerUser(registerDto);
+  }
+  @Put("/:userId")
+  @UseInterceptors(ClassSerializerInterceptor)
+  @UseGuards()
+  async updateUserInfo(@Param("userId") userId: string, @Body() updateUserDto: UpdateUserDto,   @Req() req,) {
+    return this.userService.updateUserDetails(req, userId, updateUserDto);
   }
 
   @Post("/request-login-otp")

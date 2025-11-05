@@ -25,7 +25,7 @@ export class AccountTypeController {
         return this.accountTypeService.updateAccountType(id, dto);
     }
 
-    @AuthGuarded(RoleEnum.ADMIN)
+    @AuthGuarded(RoleEnum.ADMIN, RoleEnum.CUSTOMER)
     @Get('getAllAccountTypes')
     async getAllAccountTypes() {
         return this.accountTypeService.getAllAccountTypes();

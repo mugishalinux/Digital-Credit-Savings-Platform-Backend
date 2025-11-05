@@ -14,6 +14,10 @@ import { TransactionType } from "./modules/transaction-type/models/transaction.t
 import { AccountModule } from "./modules/accounts/account.module";
 import { TransactionTypeModule } from "./modules/transaction-type/transaction.type.module";
 import { Account } from "./modules/accounts/models/account.model";
+import { TransactionModule } from "./modules/transaction/transaction.module";
+import { Transaction } from "./modules/transaction/model/transaction.model";
+import { LoanTypeModule } from "./modules/loan-type/loan.type.module";
+import { LoanType } from "./modules/loan-type/models/loan.type.model";
 @Module({
   imports: [
     ScheduleModule.forRoot(),
@@ -25,7 +29,7 @@ import { Account } from "./modules/accounts/models/account.model";
       username: process.env.DATABASE_USER,
       password: process.env.DATABASE_PASSWORD,
       database: process.env.DATABASE_DB,
-      entities: [AccountType, TransactionType, Account],
+      entities: [AccountType, TransactionType, Account, Transaction, LoanType],
       logging: false,
       synchronize: true,
       // logging:true
@@ -45,8 +49,10 @@ import { Account } from "./modules/accounts/models/account.model";
     AuthModule,
     AccountTypeModule,
     TransactionTypeModule,
-    AccountModule, 
+    AccountModule,
     HelperModule,
+    TransactionModule,
+    LoanTypeModule,
   ],
   controllers: [],
   providers: [],

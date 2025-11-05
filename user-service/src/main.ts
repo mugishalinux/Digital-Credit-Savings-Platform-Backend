@@ -11,6 +11,15 @@ async function bootstrap() {
     type: VersioningType.URI,
     prefix: "api/v",
   });
+  app.enableCors({
+    origin: process.env.CLIENT_URL_DOMAIN,
+    methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+    preflightContinue: false,
+    optionsSuccessStatus: 204,
+  });
+
 
   const config = new DocumentBuilder()
     .setTitle("USER ACCOUNT MICROSERVICE")

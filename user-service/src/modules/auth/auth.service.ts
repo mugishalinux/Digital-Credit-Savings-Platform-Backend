@@ -37,10 +37,12 @@ export class AuthService {
       sub: user.id,
       role: user.role
     };
+
     return {
       userId: user.id,
       names: user.names,
       access_token: this.jwtService.sign(payload),
+      role:user.role,
     };
   }
   async logout(token: string) {
